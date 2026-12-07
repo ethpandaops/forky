@@ -114,8 +114,8 @@ github.com/ethpandaops/ethwallclock v0.4.0 h1:+sgnhf4pk6hLPukP076VxkiLloE4L0Yk1y
 github.com/ethpandaops/ethwallclock v0.4.0/go.mod h1:y0Cu+mhGLlem19vnAV2x0hpFS5KZ7oOi2SWYayv9l24=
 github.com/ethpandaops/go-eth2-client v0.1.11 h1:gQErMw/Kc5zZYk4XeZkD27yEn4DPlzaMHlEiuflIluE=
 github.com/ethpandaops/go-eth2-client v0.1.11/go.mod h1:sIVbaug0GsltsJS+hj8ID4dmWBIt8TXoNIesvuBCGt0=
-github.com/ethpandaops/xatu/v2 v2.0.4-0.20261207024930-131f73e29e7e h1:hcdefn+xqw60om8HCZsuqgIls9rDTlsR30izHL++2HY=
-github.com/ethpandaops/xatu/v2 v2.0.4-0.20261207024930-131f73e29e7e/go.mod h1:g5/LDRbPQ6Ms4gvGk82yrncFNLPJFuGwnpBd9LloPRQ=
+github.com/ethpandaops/xatu/v2 v2.1.0 h1:4ETsynOTqQz+0UzhUB2692UebclWhrm/07JsttXQxzU=
+github.com/ethpandaops/xatu/v2 v2.1.0/go.mod h1:1YU1ht2t4AryACQ3HKr4wFPsi/3BN/4RMxgzRdzTXN4=
 github.com/fatih/color v1.19.0 h1:Zp3PiM21/9Ld6FzSKyL5c/BULoe/ONr9KlbYVOfG8+w=
 github.com/fatih/color v1.19.0/go.mod h1:zNk67I0ZUT1bEGsSGyCZYZNrHuTkJJB+r6Q9VuMi0LE=
 github.com/ghodss/yaml v1.0.0 h1:wQHKEahhL6wmXdzwWG11gIVCkOv05bNOh+Rxn0yngAk=

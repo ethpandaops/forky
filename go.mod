@@ -1,6 +1,6 @@
 module github.com/ethpandaops/forky
 
-go 1.26.11
+go 1.26.10
 
 replace github.com/probe-lab/hermes => github.com/ethpandaops/hermes v0.0.4-0.20250715094801-db6021d1c703
 
@@ -12,7 +12,7 @@ require (
 	github.com/cenkalti/backoff/v4 v4.3.0
 	github.com/creasty/defaults v1.8.0
 	github.com/ethpandaops/ethwallclock v0.4.0
-	github.com/ethpandaops/xatu/v2 v2.0.4-0.20261207024930-131f73e29e7e
+	github.com/ethpandaops/xatu/v2 v2.1.0
 	github.com/glebarez/sqlite v1.10.0
 	github.com/go-co-op/gocron v1.37.0
 	github.com/go-faster/errors v0.7.1
