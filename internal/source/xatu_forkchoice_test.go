@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	eth2v1 "github.com/ethpandaops/go-eth2-client/api/v1"
-	xatuethv1 "github.com/ethpandaops/xatu/pkg/proto/eth/v1"
+	xatuethv1 "github.com/ethpandaops/xatu/v2/pkg/proto/eth/v1"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/types/known/wrapperspb"
