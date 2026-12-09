@@ -84,6 +84,41 @@ func NewIndexer(namespace string, log logrus.FieldLogger, config IndexerConfig, 
 	}, nil
 }
 
+const backfillIndexName = "idx_frame_metadata_backfill"
+
+func (i *Indexer) EnsureBackfillIndex(ctx context.Context) error {
+	query := i.db.WithContext(ctx)
+
+	create := "CREATE INDEX %s IF NOT EXISTS " + backfillIndexName +
+		" ON frame_metadata (fetched_at) WHERE (event_source = 0 OR consensus_client = '') AND deleted_at IS NULL"
+
+	if query.Name() != "postgres" {
+		return query.Exec(fmt.Sprintf(create, "")).Error
+	}
+
+	var valid []bool
+
+	if err := query.Raw(
+		"SELECT i.indisvalid FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE c.relname = ?", backfillIndexName,
+	).Scan(&valid).Error; err != nil {
+		return err
+	}
+
+	if len(valid) > 0 && valid[0] {
+		return nil
+	}
+
+	// An interrupted CREATE INDEX CONCURRENTLY leaves an invalid index behind,
+	// which IF NOT EXISTS would keep and the planner would never use.
+	if len(valid) > 0 {
+		if err := query.Exec("DROP INDEX CONCURRENTLY IF EXISTS " + backfillIndexName).Error; err != nil {
+			return err
+		}
+	}
+
+	return query.Exec(fmt.Sprintf(create, "CONCURRENTLY")).Error
+}
+
 func (i *Indexer) InsertFrameMetadata(ctx context.Context, metadata *types.FrameMetadata) error {
 	operation := OperationInsertFrameMetadata
 	i.metrics.ObserveOperation(operation)
@@ -551,24 +586,6 @@ func (i *Indexer) DeleteFrameMetadataLabels(ctx context.Context, ids []uint) err
 	}
 
 	return nil
-}
-
-func (i *Indexer) DeleteFrameMetadataLabelsByName(ctx context.Context, name string) (uint64, error) {
-	operation := OperationDeleteFrameMetadataLabelsByName
-
-	i.metrics.ObserveOperation(operation)
-
-	query := i.db.WithContext(ctx)
-
-	result := query.Unscoped().Where("name LIKE ?", name+"=%").Delete(&FrameMetadataLabels{})
-	if result.Error != nil {
-		i.metrics.ObserveOperationError(operation)
-
-		return 0, result.Error
-	}
-
-	//nolint:gosec // ignore integer overflow conversion uint64 -> int64
-	return uint64(result.RowsAffected), nil
 }
 
 func (i *Indexer) UpdateFrameMetadata(ctx context.Context, metadata *FrameMetadata) error {

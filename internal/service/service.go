@@ -105,11 +105,33 @@ func (f *ForkChoice) Start(ctx context.Context) error {
 	}
 
 	go f.pollForUnwantedFrames(ctx)
-	go f.pollForEmptyConsensusClientFrames(ctx)
-	go f.pollForEmptyEventSource(ctx)
-	go f.pollForUselessLabelDeletion(ctx)
+	go f.startBackfills(ctx)
 
 	return nil
+}
+
+func (f *ForkChoice) startBackfills(ctx context.Context) {
+	for {
+		start := time.Now()
+
+		err := f.indexer.EnsureBackfillIndex(ctx)
+		if err == nil {
+			f.log.WithField("took", time.Since(start).String()).Info("Backfill index is ready")
+
+			break
+		}
+
+		f.log.WithError(err).Error("Failed to create backfill index")
+
+		select {
+		case <-time.After(1 * time.Minute):
+		case <-ctx.Done():
+			return
+		}
+	}
+
+	go f.pollForEmptyConsensusClientFrames(ctx)
+	go f.pollForEmptyEventSource(ctx)
 }
 
 func (f *ForkChoice) Stop(ctx context.Context) error {
@@ -154,20 +176,6 @@ func (f *ForkChoice) pollForEmptyEventSource(ctx context.Context) {
 	for {
 		if err := f.BackfillEventSource(ctx); err != nil {
 			f.log.WithError(err).Error("Failed to backfill event source")
-		}
-
-		select {
-		case <-time.After(1 * time.Minute):
-		case <-ctx.Done():
-			return
-		}
-	}
-}
-
-func (f *ForkChoice) pollForUselessLabelDeletion(ctx context.Context) {
-	for {
-		if err := f.DeleteUselessLabels(ctx); err != nil {
-			f.log.WithError(err).Error("Failed to delete useless labels")
 		}
 
 		select {
